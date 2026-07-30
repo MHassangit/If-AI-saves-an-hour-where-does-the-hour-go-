@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>If AI saves an hour, where does the hour go?</title>
+<meta name="description" content="Estimating the productivity and fiscal effects of AI with the frontier-efficiency toolkit from banking: stochastic frontier analysis, Malmquist decomposition, total factor productivity.">
+<style>
+:root{--bg:#fbfaf7;--card:#fff;--card2:#f4f2ed;--ink:#15171c;--mid:#4a4f5a;--mute:#7c8391;--faint:#a4aab5;
+--line:#e2ded6;--line2:#efece6;--acc:#0f5f8a;--acc-bg:#e8f1f6;--teal:#0f7a6d;--teal-bg:#e6f2f0;
+--amber:#a8620d;--amber-bg:#faf0e2;--plum:#6b4d86;--plum-bg:#f0eaf5;--red:#a02c2c;--green:#2c6e49;
+--sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;
+--serif:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;
+--mono:'JetBrains Mono','IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace;--r:10px;}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--serif);font-size:17px;line-height:1.62}
+h1,h2,h3,h4{font-family:var(--sans);font-weight:660;letter-spacing:-.017em;line-height:1.22;margin:0}
+a{color:var(--acc)}button{font-family:var(--sans)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:4px}
+.nav{position:sticky;top:0;z-index:80;background:rgba(251,250,247,.93);backdrop-filter:saturate(160%) blur(10px);border-bottom:1px solid var(--line)}
+.nav-in{max-width:1120px;margin:0 auto;padding:9px 22px;display:flex;align-items:center;gap:14px}
+.nav-mark{font-family:var(--mono);font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
+.pills{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1}
+.pills::-webkit-scrollbar{display:none}
+.pills a{font-family:var(--sans);font-size:12px;font-weight:500;color:var(--mid);text-decoration:none;padding:5px 11px;border-radius:99px;border:1px solid var(--line);background:var(--card);white-space:nowrap}
+.pills a:hover{border-color:var(--acc);color:var(--acc)}
+.pills a.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.prog{height:2px;background:var(--acc);width:0;transition:width .1s linear}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+.col{max-width:660px}
+section{padding:66px 0;border-top:1px solid var(--line2)}
+.eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-bottom:12px}
+h2{font-size:29px;margin-bottom:18px;max-width:21ch}
+h3{font-size:18px;margin:34px 0 10px}
+p{margin:0 0 15px}
+.lede{font-size:19px;line-height:1.55;color:var(--mid);margin-bottom:22px}
+ul.pts,ol.steps{margin:0 0 16px;padding-left:20px}
+ul.pts li,ol.steps li{margin-bottom:10px}
+strong{font-weight:640}
+.hero{padding:60px 0 40px}
+.tag{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--acc);background:var(--acc-bg);padding:5px 11px;border-radius:99px;margin-bottom:20px}
+.hero h1{font-size:clamp(30px,5.6vw,50px);letter-spacing:-.032em;max-width:19ch;margin-bottom:16px}
+.hero .sub{font-family:var(--sans);font-size:18px;color:var(--mid);max-width:690px;line-height:1.5;margin-bottom:26px;font-weight:450}
+.meta{font-family:var(--mono);font-size:11px;color:var(--mute);line-height:1.9;border-top:1px solid var(--line);padding-top:14px;max-width:780px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:30px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.card .k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;padding:3px 8px;border-radius:99px;display:inline-block;margin-bottom:11px}
+.card h4{font-family:var(--sans);font-size:15.5px;margin-bottom:7px}
+.card p{font-family:var(--sans);font-size:13.5px;color:var(--mid);line-height:1.5;margin:0}
+.k-a{background:var(--amber-bg);color:var(--amber)}.k-b{background:var(--acc-bg);color:var(--acc)}.k-c{background:var(--teal-bg);color:var(--teal)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:32px 0}
+.st{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.st .v{font-family:var(--mono);font-size:26px;font-weight:500;display:block;margin-bottom:5px}
+.st .l{font-family:var(--sans);font-size:12.5px;color:var(--mid);line-height:1.4}
+.st .r{font-family:var(--mono);font-size:10px;color:var(--faint);margin-top:8px;display:block}
+.fig{margin:36px 0;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.fig-head{padding:18px 20px 0}
+.fig-n{font-family:var(--mono);font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--mute)}
+.fig-t{font-family:var(--sans);font-size:16px;font-weight:640;margin:5px 0 6px}
+.fig-d{font-family:var(--sans);font-size:13.5px;color:var(--mid);line-height:1.5}
+.fig-body{padding:14px 20px 4px;overflow-x:auto}
+.fig-body svg{display:block;min-width:520px;width:100%;height:auto}
+figcaption{font-family:var(--mono);font-size:10.5px;color:var(--mute);line-height:1.65;padding:12px 20px 18px;border-top:1px solid var(--line2);margin-top:8px}
+.schem{font-family:var(--sans);font-size:12px;color:var(--mute);font-style:italic;padding:0 20px 6px}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:14px 20px 0}
+.ctl button{font-size:12.5px;font-weight:550;padding:6px 13px;border-radius:99px;border:1px solid var(--line);background:var(--card2);color:var(--ink);cursor:pointer}
+.ctl button:hover{border-color:var(--acc);color:var(--acc)}
+.ctl button.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+.spd{display:flex;gap:3px;margin-left:auto;align-items:center}
+.spd span{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-right:4px}
+.spd button{padding:4px 8px;font-family:var(--mono);font-size:11px}
+.spd button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.beatbar{display:flex;gap:4px;padding:10px 20px 0}
+.beatbar i{height:3px;flex:1;background:var(--line);border-radius:2px;transition:background .2s}
+.beatbar i.done{background:var(--acc)}
+.note{margin:12px 20px 0;padding:13px 15px;background:var(--card2);border-radius:8px;border-left:3px solid var(--acc);min-height:80px}
+.note .nt{font-family:var(--mono);font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--mute);display:block;margin-bottom:5px}
+.note .nb{font-family:var(--sans);font-size:13.5px;color:var(--ink);line-height:1.55}
+.kbd{font-family:var(--mono);font-size:10.5px;color:var(--faint);padding:8px 20px 0}
+.ax{font-family:var(--mono);font-size:10px;fill:var(--mute)}
+.axl{font-family:var(--sans);font-size:11px;fill:var(--mid);font-weight:550}
+.vlab{font-family:var(--mono);font-size:11px;fill:var(--ink);font-weight:500}
+.gl{stroke:var(--line2);stroke-width:1}
+.pull{font-family:var(--sans);font-size:18px;font-weight:550;line-height:1.45;border-left:3px solid var(--acc);padding:4px 0 4px 20px;margin:30px 0;max-width:34rem}
+.box{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;margin:26px 0;font-size:15px;line-height:1.55}
+.box .bt{font-family:var(--mono);font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--mute);display:block;margin-bottom:7px}
+.tw{overflow-x:auto;margin:28px 0;background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+table{border-collapse:collapse;width:100%;font-family:var(--sans);font-size:13px;min-width:560px}
+th{text-align:left;font-weight:640;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);padding:11px 14px;border-bottom:1px solid var(--line);background:var(--card2);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--line2);vertical-align:top;line-height:1.45}
+tbody tr:last-child td{border-bottom:0}
+.chip{font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;padding:2px 7px;border-radius:99px;white-space:nowrap;font-weight:500}
+.c-actual{background:#e6f2ea;color:var(--green)}.c-estimate{background:var(--acc-bg);color:var(--acc)}.c-gap{background:var(--plum-bg);color:var(--plum)}
+.kref{font-family:var(--mono);font-size:11px;color:var(--mute)}
+footer{border-top:1px solid var(--line);padding:44px 0 70px;font-size:14px;color:var(--mid)}
+@media (max-width:760px){body{font-size:16px}section{padding:44px 0}h2{font-size:23px}
+.fig-body{padding:12px 12px 4px}.ctl{padding:12px 12px 0}.note{margin:12px 12px 0}.beatbar{padding:10px 12px 0}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<style>
+.code{font-family:var(--mono);font-size:13px;line-height:1.55;background:var(--card2);
+ border:1px solid var(--line);border-radius:8px;padding:14px 16px;overflow-x:auto;
+ white-space:pre;margin:0 0 16px;color:var(--ink)}
+.hero .sub{font-style:normal}
+.discl{font-family:var(--sans);font-size:13.5px;color:var(--mute);font-style:italic;margin-top:20px}
+</style>
+
+</head>
+<body>
+
+<div class="nav">
+  <div class="nav-in">
+    <span class="nav-mark">Where does the hour go?</span>
+    <nav class="pills" aria-label="Sections">
+      <a href="#s1">1 &middot; Lineage</a><a href="#s2">2 &middot; Disagreement</a><a href="#s3">3 &middot; Families</a><a href="#s4">4 &middot; Methods</a><a href="#s5">5 &middot; Agentic</a><a href="#s6">6 &middot; Fiscal</a><a href="#s7">7 &middot; Proposals</a><a href="#s8">8 &middot; Next</a>
+    </nav>
+  </div>
+  <div class="prog" id="prog"></div>
+</div>
+<main class="wrap">
+<header class="hero">
+  <span class="tag">Interactive methods note &middot; Economics of AI</span>
+  <h1>If AI saves an hour, where does the hour go?</h1>
+  <p class="sub">How should the productivity and fiscal effects of artificial intelligence be estimated? This note borrows the frontier-efficiency toolkit from my work on productivity, regulation and consolidation in banking, and applies it to a technology whose claimed gains are large, whose measured gains are small, and whose evidence base has much the same shape the merger-synergy literature had thirty years ago.</p>
+  <div class="meta">Written in a personal capacity. It does not constitute policy, legal, investment or financial advice.</div>
+</header>
+
+<section id="s1">
+  <div class="col">
+    <div class="eyebrow">1 &middot; Lineage</div>
+    <h2>Why a banking economist recognises this problem</h2>
+    <p class="lede">A literature has already spent thirty years on the question now being asked of artificial intelligence, and it does not sit within the AI literature.</p>
+    <p>Frontier-efficiency analysis developed within banking for a particular reason. Financial institutions produce services whose output carries no directly observed price, so productivity cannot be read from a margin. It must instead be estimated against a best-practice frontier constructed from the observed sample. Data envelopment analysis and stochastic frontier analysis perform that estimation, and the Malmquist index decomposes the resulting productivity change into two distinct components: technical change, in which the frontier itself shifts outward, and efficiency change, in which a unit moves closer to a frontier that already exists.</p>
+    <p>That decomposition is precisely the AI productivity question. When output per unit of input rises following an AI deployment, the relevant question is whether the frontier has moved or whether the organisation has simply become better at using capability already available to it. Almost every published estimate conflates the two.</p>
+  </div>
+<figure class="fig" id="figM">
+    <div class="fig-head">
+      <div class="fig-n">Figure 1 &middot; Interactive</div>
+      <div class="fig-t">The Malmquist decomposition, step by step</div>
+      <div class="fig-d">A production frontier in input and output space. Step through to see how a single observed productivity improvement separates into two components with entirely different policy meanings.</div>
+    </div>
+    <div class="ctl">
+      <button data-act="play" class="primary">&#9654;&nbsp; Play</button>
+      <button data-act="step">&#9193;&nbsp; Step</button>
+      <button data-act="reset">&#8634;&nbsp; Reset</button>
+      <div class="spd"><span>Speed</span><button data-spd="0.5">0.5&times;</button><button data-spd="1" class="on">1&times;</button><button data-spd="2">2&times;</button><button data-spd="4">4&times;</button></div>
+    </div>
+    <div class="beatbar" data-beats></div>
+    <div class="note"><span class="nt" data-note-t>Ready</span><span class="nb" data-note-b>Select Play for automatic playback, or Step to advance one beat at a time.</span></div>
+    <div class="fig-body"><div data-svg></div></div>
+    <div class="kbd">Keyboard: Space = play or pause &middot; Right Arrow = step &middot; R = reset</div>
+    <div class="schem">Teaching schematic. Frontier shapes and unit positions are illustrative, chosen to produce round decomposition values. They are not estimates of any institution or sector.</div>
+    <figcaption>The Malmquist productivity index and its decomposition into efficiency change and technical change are standard in production economics and were applied extensively to banking, where output prices are not observed. Illustrative values are this piece's arithmetic, marked derived.</figcaption>
+  </figure>
+  <div class="col">
+    <h3>The consolidation parallel</h3>
+    <p>My doctoral research and subsequent published work applied these methods to bank efficiency, regulation and consolidation. For decades, consolidation in financial services was justified by projected efficiency gains that were large, specific and confidently asserted. The frontier literature is, in large part, what established how little of that materialised, how much reflected sector-wide technical change that would have arrived regardless, and how much never converted into anything measurable.</p>
+    <p>The current AI claim has the same structure: a large projected gain, a weak counterfactual, and no measurement of whether the gain converts into cash or into anything else.</p>
+    <div class="pull">Attributing a sector-wide frontier shift to one's own transaction was the most common error in merger appraisal. It is now the most common error in the appraisal of AI.</div>
+    <p>The argument is not that AI delivers less than is claimed. It is that the methods for finding out already exist, in a literature the present debate has yet to draw upon.</p>
+  </div>
+</section>
+
+<section id="s2">
+  <div class="col">
+    <div class="eyebrow">2 &middot; The disagreement</div>
+    <h2>A thirty-fold disagreement</h2>
+    <p class="lede">Published estimates of AI's contribution to productivity differ by roughly a factor of thirty. Task-based aggregation yields about 0.07 percentage points a year; telemetry-based estimates give approximately 1.8; addressable-market constructions give more still. These are not rival measurements of a single quantity. They are different quantities, each resting on a different and largely unstated chain of assumptions.</p>
+    <p>The same chain underlies all of them, converting a task-level effect into an economic one:</p>
+    <pre class="code">Task-level effect in a randomised trial          1.00
+  x  share of role time on that task             0.30
+  x  sustained adoption                          0.70
+  x  net of quality losses                       0.80
+  x  additionality against the counterfactual    0.70
+  x  released time converted into output         0.30
+  =  share reaching the accounts                 0.04</pre>
+  </div>
+<figure class="fig" id="figA">
+    <div class="fig-head">
+      <div class="fig-n">Figure 2 &middot; Interactive</div>
+      <div class="fig-t">The attenuation chain, step by step</div>
+      <div class="fig-d">Share of the original task-level effect surviving each link, per cent. Parameter values are round and illustrative, chosen to show structure rather than to estimate any case.</div>
+    </div>
+    <div class="ctl">
+      <button data-act="play" class="primary">&#9654;&nbsp; Play</button>
+      <button data-act="step">&#9193;&nbsp; Step</button>
+      <button data-act="reset">&#8634;&nbsp; Reset</button>
+      <div class="spd"><span>Speed</span><button data-spd="0.5">0.5&times;</button><button data-spd="1" class="on">1&times;</button><button data-spd="2">2&times;</button><button data-spd="4">4&times;</button></div>
+    </div>
+    <div class="beatbar" data-beats></div>
+    <div class="note"><span class="nt" data-note-t>Ready</span><span class="nb" data-note-b>Select Play for automatic playback, or Step to advance one link at a time.</span></div>
+    <div class="fig-body"><div data-svg></div></div>
+    <div class="kbd">Keyboard: Space = play or pause &middot; Right Arrow = step &middot; R = reset</div>
+    <div class="schem">Teaching schematic. The multipliers are illustrative parameters, not measurements. Structure follows the task-based aggregation logic in Acemoglu (K01).</div>
+    <figcaption>All values are this piece's arithmetic, marked derived. The chain can run the other way too: new task creation and general equilibrium reallocation add to the effect, which is why task-based estimates are best read as a lower bound on the long run.</figcaption>
+  </figure>
+  <div class="col">
+    <p>Five modest multipliers compound into a 96 per cent attenuation. Small differences in the value chosen at each link place reasonable analysts an order of magnitude apart, with no bad faith on anyone's part. The largest and least-measured link is the final one: whether released time is converted into anything of value.</p>
+    <div class="pull">A large and well-identified effect on a task is of no benefit to anyone until one has specified what share of the work that task represents, who adopts it, what it costs in quality, what would have happened in any case, and whether the released time becomes output at all.</div>
+  </div>
+</section>
+
+<section id="s3">
+  <div class="col">
+    <div class="eyebrow">3 &middot; Estimation families</div>
+    <h2>Four ways the question is answered</h2>
+    <p class="lede">The task-level evidence is strong. Noy and Zhang, writing in <em>Science</em>, found mid-level professional writing completed 40 per cent faster with quality higher by 18 per cent. Brynjolfsson, Li and Raymond, studying 5,172 support agents, found productivity higher by 15 per cent, concentrated among less experienced workers. Against this, Acemoglu's aggregation yields total factor productivity gains of at most 0.66 per cent over ten years. Both findings can hold at once; the attenuation chain explains why.</p>
+    <p>Four families of method answer the question, each with a characteristic weakness:</p>
+    <ul class="pts">
+      <li><strong>Task exposure and aggregation.</strong> Quick to produce, but liable to confuse what is technically possible with what actually occurs.</li>
+      <li><strong>Growth accounting.</strong> Anchored in the national accounts, though the productivity J-curve renders early readings misleading.</li>
+      <li><strong>Microeconometric trials.</strong> Cleanly identified, but short in horizon and difficult to generalise.</li>
+      <li><strong>Frontier efficiency.</strong> Operates without prices and separates frontier shift from catch-up; the least-used family, and the best matched to public services and banks.</li>
+    </ul>
+    <p>The fourth family is the one worth borrowing. It estimates efficiency where no price exists, accommodates multiple inputs and outputs at once, and separates the frontier's movement from a unit's catch-up, which is the very attribution question that defeats growth accounting. It also runs on data that organisations already hold.</p>
+  </div>
+<figure class="fig">
+    <div class="fig-head">
+      <div class="fig-n">Figure 3</div>
+      <div class="fig-t">Exposure decomposed by complementarity</div>
+      <div class="fig-d">Share of employment, per cent. Raw exposure is close to useless for policy. The IMF split separates exposure likely to complement the worker from exposure likely to displace, and the two groups face opposite outcomes from the same technology.</div>
+    </div>
+    <div class="fig-body"><div id="fig3"></div></div>
+    <figcaption>Source: Cazzaniga and others, IMF Staff Discussion Note SDN/2024/001, January 2024 (K04). Holds sector sizes and task content fixed, which the authors note makes it more pertinent to the short to medium term. A later Fund note gives 28 per cent for low-income countries against the 26 shown here; the difference is not reconciled.</figcaption>
+  </figure>
+</section>
+
+<section id="s4">
+  <div class="col">
+    <div class="eyebrow">4 &middot; Method</div>
+    <h2>Which machine-learning methods suit the measurement</h2>
+    <p class="lede">This is a separate question from what the technology does. Because effects concentrate among less experienced workers, an average treatment effect is close to the least informative statistic available. The appropriate methods are those that recover the distribution: double or debiased machine learning for high-dimensional controls, causal forests for conditional effects, and synthetic difference-in-differences for the staged rollouts that most deployments already constitute.</p>
+    <p>Text-as-data supersedes the slow occupational survey. Classifying job postings and interaction logs measures task composition directly, and process mining establishes the operational baseline before any tool is introduced.</p>
+    <p>One caution is warranted. Machine learning predicts well but, absent deliberate design, identifies causal effects poorly: a model of who adopts AI is not a model of what AI does to them. Forecasting the impact of AI with AI, moreover, quietly imports the developers' own assumptions about capability into the answer.</p>
+  </div>
+</section>
+
+<section id="s5">
+  <div class="col">
+    <div class="eyebrow">5 &middot; Trajectory</div>
+    <h2>What agentic systems change</h2>
+    <p class="lede">Frontier methods are silent about performance beyond current best practice, so the capability trajectory must be stated separately. One metric carries genuine economic meaning: the length of task, measured in human time, that an agent completes autonomously at a given level of reliability. Because it is denominated in human time, it maps directly onto task inventories and wage bills.</p>
+  </div>
+<figure class="fig" id="figB">
+    <div class="fig-head">
+      <div class="fig-n">Figure 4 &middot; Interactive</div>
+      <div class="fig-t">The autonomous task-completion horizon, and the fork in front of it</div>
+      <div class="fig-d">Length of task an agent completes autonomously at fifty per cent reliability, measured by human expert completion time. Logarithmic vertical axis.</div>
+    </div>
+    <div class="ctl">
+      <button data-act="play" class="primary">&#9654;&nbsp; Play</button>
+      <button data-act="step">&#9193;&nbsp; Step</button>
+      <button data-act="reset">&#8634;&nbsp; Reset</button>
+      <div class="spd"><span>Speed</span><button data-spd="0.5">0.5&times;</button><button data-spd="1" class="on">1&times;</button><button data-spd="2">2&times;</button><button data-spd="4">4&times;</button></div>
+    </div>
+    <div class="beatbar" data-beats></div>
+    <div class="note"><span class="nt" data-note-t>Ready</span><span class="nb" data-note-b>Select Play for automatic playback, or Step to advance one beat at a time.</span></div>
+    <div class="fig-body"><div data-svg></div></div>
+    <div class="kbd">Keyboard: Space = play or pause &middot; Right Arrow = step &middot; R = reset</div>
+    <div class="schem">The trend line and the reliability ceiling are reported by METR. The forward cone is this piece's arithmetic under two stated doubling rates and is marked forecast, not measurement.</div>
+    <figcaption>Trend, anchors and reliability ceiling per METR, Task-Completion Time Horizons of Frontier AI Models, last updated 8 May 2026, and the underlying paper (K06, K07). METR's own stated limitations apply: the task suite is drawn primarily from software engineering, machine learning and cybersecurity; durations correspond to what a low-context worker could complete rather than an experienced professional with accumulated context; and agent performance drops substantially when scored holistically rather than algorithmically.</figcaption>
+  </figure>
+  <div class="col">
+    <p>Once an agent executes an entire sequence, the unit of analysis shifts from task to workflow, and the salient failure mode becomes error propagation. A 5 per cent error rate per step is tolerable in an assisted task yet compounds unacceptably across a twenty-step chain. New cost lines also appear: orchestration, verification, monitoring and recovery. This is the configuration Acemoglu and Restrepo term "so-so automation", in which labour is displaced while little is added, leaving an economy worse off than under either full complementarity or genuinely large gains.</p>
+    <p>Whatever the trajectory, realised effects remain bounded by adoption, which is still low but rising steeply.</p>
+  </div>
+<figure class="fig">
+    <div class="fig-head">
+      <div class="fig-n">Figure 5</div>
+      <div class="fig-t">Firm-level adoption, two official series</div>
+      <div class="fig-d">Share of firms or enterprises reporting AI use, per cent. Definitions and sampling frames differ; the common feature is a steep gradient from a low base.</div>
+    </div>
+    <div class="fig-body"><div id="fig5"></div></div>
+    <figcaption>EU series: Eurostat, use of artificial intelligence in enterprises, data extracted December 2025, enterprises with ten or more employees (K10), verified against the primary release. US series: Census Bureau Business Trends and Outlook Survey, as reported in the Anthropic Economic Index (K11). An OECD series originally intended for this figure could not be verified against a primary release and was removed rather than carried.</figcaption>
+  </figure>
+</section>
+
+<section id="s6">
+  <div class="col">
+    <div class="eyebrow">6 &middot; Fiscal translation</div>
+    <h2>A productivity gain is not a fiscal gain</h2>
+    <p class="lede">The translation from one to the other is not a multiplication. Four channels operate, and they differ in sign, magnitude and timing.</p>
+    <ul class="pts">
+      <li><strong>Factor shares.</strong> Most systems tax labour income more heavily than capital. Should AI shift income towards capital, revenue may grow more slowly than GDP even as output rises. This is the channel most specific to a finance ministry and the least studied.</li>
+      <li><strong>Timing.</strong> Investment is incurred now; the productivity return arrives later and, on the J-curve, is initially negative in measured terms. Fiscal rules assessed over a fixed horizon capture the cost while missing the benefit.</li>
+      <li><strong>Public-service measurement.</strong> Where output is proxied by input, a technology that reduces input at constant output registers as no gain whatsoever, which is precisely the problem the frontier methods were devised to solve.</li>
+      <li><strong>Distribution.</strong> Where displacement is concentrated, the fiscal consequence runs through transfers and regional tax bases on a different timescale, and with a different sign, from the productivity effect.</li>
+    </ul>
+    <div class="pull">The fiscal question is not how much larger the economy becomes. It is which factor earns the increment, when it arrives, who does not receive it, and whether the accounts can see it at all.</div>
+  </div>
+</section>
+
+<section id="s7">
+  <div class="col">
+    <div class="eyebrow">7 &middot; Proposals</div>
+    <h2>What would narrow the range</h2>
+    <p class="lede">The dispersion is not irreducible. It arises from a small number of unmeasured parameters, most of which existing instruments could pin down.</p>
+    <ol class="steps">
+      <li><strong>Measure the conversion of released time directly.</strong> This is the single largest source of divergence and is almost never recorded. It is an instrumentation choice rather than a research programme.</li>
+      <li><strong>Preserve identification by design.</strong> A staged rollout with a contemporaneous comparison group costs nothing if decided before deployment and cannot be recovered afterwards.</li>
+      <li><strong>Build task baselines from telemetry rather than surveys</strong>, using process mining and interaction data refreshed continuously.</li>
+      <li><strong>Decompose rather than aggregate</strong>, reporting frontier shift and catch-up separately.</li>
+      <li><strong>State the capability assumption explicitly.</strong> Every projection contains one; it should be expressed as a scenario with a pre-committed revision trigger.</li>
+      <li><strong>Instrument new task creation</strong>, the missing term that renders current estimates lower bounds on employment.</li>
+    </ol>
+    <p>A single central estimate is not a defensible product in this setting. A small set of scenarios, each keyed to an observable trigger, is defensible: not because it is correct, but because it is built to be corrected.</p>
+  </div>
+</section>
+
+<section id="s8">
+  <div class="col">
+    <div class="eyebrow">8 &middot; Next</div>
+    <h2>Where I would take this next</h2>
+    <p class="lede">Two studies would move the argument onto an evidential footing, and I would welcome the opportunity to conduct both.</p>
+    <p>The first is a direct measurement of the conversion parameter, the final and largest link in the chain above. It would instrument a small set of live deployments to record what becomes of released time: reduced establishment, reduced contingent labour, cleared backlog, or genuinely new output. This is the one figure the literature currently lacks, and almost no one is collecting it.</p>
+    <p>The second is a frontier-efficiency pilot on live administrative data: a Malmquist decomposition of output before and after an AI rollout in a public-service or banking setting, separating the frontier's movement from a unit's catch-up. It would test the central claim of this note on exactly the kind of unpriced output for which the method was designed.</p>
+    <p>Should either sit close to work you are undertaking, I should be glad to discuss it.</p>
+    <p class="discl">Written in a personal capacity. It does not constitute policy, legal, investment or financial advice.</p>
+  </div>
+</section>
+</main>
+<footer class="col">
+  <p><strong>If AI saves an hour, where does the hour go?</strong> Interactive methods note. A single self-contained file in vanilla JavaScript and SVG: no frameworks, no tracking, no external requests. Every figure is drawn at runtime.</p>
+</footer>
+
+<script>
+(function(){
+"use strict";
+var NS="http://www.w3.org/2000/svg";
+var C={ink:'#15171c',mid:'#4a4f5a',mute:'#7c8391',faint:'#a4aab5',line:'#e2ded6',line2:'#efece6',
+       acc:'#0f5f8a',teal:'#0f7a6d',amber:'#a8620d',plum:'#6b4d86',red:'#a02c2c',green:'#2c6e49'};
+function el(t,a){var e=document.createElementNS(NS,t);for(var k in a){if(a.hasOwnProperty(k))e.setAttribute(k,a[k]);}return e;}
+function tx(x,y,s,cls,an){var t=el('text',{x:x,y:y,'class':cls||'ax'});if(an)t.setAttribute('text-anchor',an);t.textContent=s;return t;}
+function svg(w,h){var s=el('svg',{viewBox:'0 0 '+w+' '+h,role:'img'});s.setAttribute('preserveAspectRatio','xMidYMid meet');return s;}
+function tip(n,s){var t=el('title',{});t.textContent=s;n.appendChild(t);}
+
+function Anim(root, beats, render){
+  var self=this;
+  this.i=-1; this.timer=null; this.speed=1; this.playing=false;
+  this.host=root.querySelector('[data-svg]');
+  this.bar=root.querySelector('[data-beats]');
+  this.nT=root.querySelector('[data-note-t]');
+  this.nB=root.querySelector('[data-note-b]');
+  this.bp=root.querySelector('[data-act="play"]');
+  beats.forEach(function(){ var i=document.createElement('i'); self.bar.appendChild(i); });
+  this.paint=function(){
+    var k=self.bar.children;
+    for(var j=0;j<k.length;j++) k[j].classList.toggle('done', j<=self.i);
+    var b = self.i>=0 ? beats[self.i] : {t:'Ready', b:'Select Play for automatic playback, or Step to advance one beat at a time.'};
+    self.nT.textContent=b.t; self.nB.textContent=b.b;
+    self.bp.innerHTML = self.playing ? '&#10074;&#10074;&nbsp; Pause' : '&#9654;&nbsp; Play';
+  };
+  this.draw=function(){ render(self.host, self.i); self.paint(); };
+  this.step=function(){ if(self.i>=beats.length-1){ self.pause(); return; } self.i++; self.draw(); };
+  this.play=function(){
+    if(self.i>=beats.length-1) self.i=-1;
+    self.playing=true; self.paint(); clearInterval(self.timer);
+    self.timer=setInterval(function(){ if(self.i>=beats.length-1){ self.pause(); return; } self.step(); }, 2400/self.speed);
+    self.step();
+  };
+  this.pause=function(){ self.playing=false; clearInterval(self.timer); self.paint(); };
+  this.reset=function(){ self.pause(); self.i=-1; self.draw(); };
+  this.toggle=function(){ self.playing ? self.pause() : self.play(); };
+  root.addEventListener('click', function(e){
+    var b=e.target.closest('button'); if(!b) return;
+    var a=b.getAttribute('data-act'), s=b.getAttribute('data-spd');
+    if(a==='play') self.toggle();
+    if(a==='step'){ self.pause(); self.step(); }
+    if(a==='reset') self.reset();
+    if(s){ self.speed=parseFloat(s);
+      root.querySelectorAll('[data-spd]').forEach(function(x){x.classList.toggle('on',x===b);});
+      if(self.playing) self.play(); }
+  });
+  root.setAttribute('tabindex','0');
+  root.addEventListener('keydown', function(e){
+    if(e.key===' '){ e.preventDefault(); self.toggle(); }
+    if(e.key==='ArrowRight'){ e.preventDefault(); self.pause(); self.step(); }
+    if(e.key==='r'||e.key==='R'){ e.preventDefault(); self.reset(); }
+  });
+  this.reset();
+}
+
+var BEATS_M=[
+ {t:'Beat 1: output without a price', b:'A production frontier in input and output space. Financial institutions, and public services, produce output that is not directly priced, so productivity cannot be read off a margin. It is estimated against a best-practice frontier constructed from the observed sample. Unit A sits below that frontier.'},
+ {t:'Beat 2: inefficiency is a distance', b:'The gap between A and the frontier above it is technical inefficiency: output that best practice already achieves with the same inputs, and this unit does not. It is measurable without any price at all. Here A operates at about 0.68 of best practice.'},
+ {t:'Beat 3: the frontier moves', b:'Between periods, best practice itself improves. New technology shifts the whole frontier outward. That is technical change, and it is available to every unit in the sector whether or not any individual unit does anything at all.'},
+ {t:'Beat 4: the unit moves', b:'The same unit is now at B, using slightly more input and producing considerably more output. Output per input has risen. Every published AI productivity number is a version of this single observation, and on its own it is ambiguous.'},
+ {t:'Beat 5: decompose', b:'Malmquist separates the two. Efficiency change: the unit closed part of the gap to best practice, from 0.68 to 0.76, a gain of 11 per cent. Technical change: the frontier moved out by 34 per cent. Total productivity change of 49 per cent, and the two components mean entirely different things.'},
+ {t:'Beat 6: why this is the AI question', b:'When output per input rises after an AI deployment, we want to know which component it was. Almost every published AI estimate conflates them. In bank consolidation the identical conflation attributed sector-wide technical change to individual transactions, and it is a principal reason projected synergies so often failed to appear.'}
+];
+function renderM(host, idx){
+  host.innerHTML='';
+  var W=740,H=380,ml=56,mr=158,mt=28,mb=44,pw=W-ml-mr,ph=H-mt-mb;
+  var x0=0.4,x1=6.2,y0=0,y1=11;
+  function X(v){return ml+pw*(v-x0)/(x1-x0);}
+  function Y(v){return mt+ph*(1-(v-y0)/(y1-y0));}
+  function ft(v){return 3.2*Math.pow(v,0.55);}
+  function ft1(v){return 4.3*Math.pow(v,0.55);}
+  var A={x:3.0,y:4.0}, B={x:3.4,y:6.4};
+  var s=svg(W,H);
+  s.appendChild(el('rect',{x:ml,y:mt,width:pw,height:ph,fill:'none',stroke:C.line}));
+  s.appendChild(tx(ml+pw/2,H-14,'Input','axl','middle'));
+  var yl=el('text',{x:18,y:mt+ph/2,'class':'axl','text-anchor':'middle'});
+  yl.setAttribute('transform','rotate(-90 18 '+(mt+ph/2)+')'); yl.textContent='Output'; s.appendChild(yl);
+  function curve(f,col,w){
+    var p='';
+    for(var v=x0;v<=x1;v+=0.05){ p+=(p?'L':'M')+X(v).toFixed(1)+' '+Y(f(v)).toFixed(1); }
+    return el('path',{d:p,fill:'none',stroke:col,'stroke-width':w});
+  }
+  if(idx>=0){
+    s.appendChild(curve(ft,C.mute,2.0));
+    s.appendChild(tx(X(5.5),Y(ft(5.5))-9,'frontier, period t','ax','middle'));
+    s.appendChild(el('circle',{cx:X(A.x),cy:Y(A.y),r:5.5,fill:C.amber}));
+    s.appendChild(tx(X(A.x)+10,Y(A.y)+4,'A  \u00b7  period t','vlab'));
+  }
+  if(idx>=1){
+    s.appendChild(el('line',{x1:X(A.x),y1:Y(A.y),x2:X(A.x),y2:Y(ft(A.x)),stroke:C.amber,'stroke-width':1.8,'stroke-dasharray':'3 3'}));
+    var g1=tx(X(A.x)-8,(Y(A.y)+Y(ft(A.x)))/2,'gap to frontier','ax','end'); g1.setAttribute('fill',C.amber); s.appendChild(g1);
+    var e1=tx(X(A.x)+10,Y(A.y)+18,'efficiency 0.68','ax'); e1.setAttribute('fill',C.amber); s.appendChild(e1);
+  }
+  if(idx>=2){
+    s.appendChild(curve(ft1,C.acc,2.2));
+    s.appendChild(tx(X(5.5),Y(ft1(5.5))-9,'frontier, period t+1','ax','middle'));
+    s.appendChild(el('line',{x1:X(4.9),y1:Y(ft(4.9)),x2:X(4.9),y2:Y(ft1(4.9))+5,stroke:C.acc,'stroke-width':1.8}));
+    s.appendChild(el('path',{d:'M'+(X(4.9)-4)+' '+(Y(ft1(4.9))+8)+'L'+X(4.9)+' '+Y(ft1(4.9))+'L'+(X(4.9)+4)+' '+(Y(ft1(4.9))+8),fill:'none',stroke:C.acc,'stroke-width':1.8}));
+    var t3=tx(X(4.9)-9,(Y(ft(4.9))+Y(ft1(4.9)))/2,'technical change','vlab','end'); t3.setAttribute('fill',C.acc); s.appendChild(t3);
+    s.appendChild(tx(X(4.9)-9,(Y(ft(4.9))+Y(ft1(4.9)))/2+13,'the frontier moves out','ax','end'));
+  }
+  if(idx>=3){
+    s.appendChild(el('line',{x1:X(A.x),y1:Y(A.y),x2:X(B.x)-3,y2:Y(B.y)+5,stroke:C.ink,'stroke-width':2}));
+    s.appendChild(el('circle',{cx:X(B.x),cy:Y(B.y),r:5.5,fill:C.green}));
+    s.appendChild(tx(X(B.x)+10,Y(B.y)+4,'B  \u00b7  period t+1','vlab'));
+  }
+  if(idx>=4){
+    s.appendChild(el('line',{x1:X(B.x),y1:Y(B.y),x2:X(B.x),y2:Y(ft1(B.x)),stroke:C.green,'stroke-width':1.8,'stroke-dasharray':'3 3'}));
+    var g2=tx(X(B.x)-8,(Y(B.y)+Y(ft1(B.x)))/2,'smaller gap','ax','end'); g2.setAttribute('fill',C.green); s.appendChild(g2);
+    var e2=tx(X(B.x)+10,Y(B.y)+18,'efficiency 0.76','ax'); e2.setAttribute('fill',C.green); s.appendChild(e2);
+  }
+  if(idx>=5){
+    var bx=ml+10, by=mt+ph-62;
+    s.appendChild(el('rect',{x:bx,y:by,width:352,height:52,fill:'#f4f2ed',stroke:C.line,rx:6}));
+    s.appendChild(tx(bx+12,by+18,'Malmquist  =  efficiency change  \u00d7  technical change','vlab'));
+    var l2=tx(bx+12,by+33,'1.49  =  1.11  \u00d7  1.34','vlab'); l2.setAttribute('font-weight','700'); s.appendChild(l2);
+    s.appendChild(tx(bx+12,by+46,'productivity +49%: 11% catching up, 34% the frontier moving','ax'));
+  }
+  host.appendChild(s);
+}
+
+var STAGES=[{l:'Task level effect',v:1.00,m:''},{l:'share of work affected',v:0.30,m:'\u00d7 30%'},
+  {l:'sustained adoption',v:0.21,m:'\u00d7 70%'},{l:'net of quality effects',v:0.17,m:'\u00d7 80%'},
+  {l:'net of counterfactual',v:0.12,m:'\u00d7 70%'},{l:'conversion to output',v:0.04,m:'\u00d7 30%'}];
+var BEATS_A=[
+ {t:'Beat 1: a measured effect', b:'Start with something well identified. A randomised trial finds a task completed forty per cent faster. Call that the whole effect: one hundred per cent of what we are trying to trace.'},
+ {t:'Beat 2: share of work affected', b:'That task is not the job. If it occupies thirty per cent of role time, seventy per cent of the effect never existed at the level of the role. Measured by a task inventory built from process mining, not from a survey.'},
+ {t:'Beat 3: sustained adoption', b:'Access is not use, and early use is not sustained use. At seventy per cent sustained adoption the effect falls again. Measured by telemetry, not by licences issued.'},
+ {t:'Beat 4: net of quality effects', b:'Off the jagged frontier, quality falls rather than rises. Netting off a twenty per cent clawback is conservative. Measured by sampled accuracy on tasks the model handles well and tasks it handles poorly, reported separately.'},
+ {t:'Beat 5: net of the counterfactual', b:'Some of the gain would have arrived anyway, through capability available to everyone. Only the additional share is attributable to the intervention. This is the frontier-shift problem from Figure 1, and it is what merger appraisal most often got wrong.'},
+ {t:'Beat 6: conversion into output', b:'Released time is not money. It becomes a fiscal effect only if establishment falls or the time is redeployed onto output that is itself valued. This parameter is the largest single source of dispersion in the literature, and it is almost never measured.'},
+ {t:'Result: ninety six per cent attenuated', b:'No step in this chain is controversial. Every link is a separate empirical question and every one is multiplicative. That is why credible estimates diverge by a factor of thirty without anyone acting in bad faith, and why instrumenting the weakest link is worth more than refining the strongest.'}
+];
+function renderA(host, idx){
+  host.innerHTML='';
+  var W=740,H=300,ml=52,mr=26,mt=40,mb=74,pw=W-ml-mr,ph=H-mt-mb,max=1.08;
+  var s=svg(W,H);
+  for(var g=0;g<=1.0001;g+=0.25){
+    var y=mt+ph*(1-g/max);
+    s.appendChild(el('line',{x1:ml,y1:y,x2:ml+pw,y2:y,'class':'gl'}));
+    s.appendChild(tx(ml-9,y+3,(g*100).toFixed(0)+'%','ax','end'));
+  }
+  var n=STAGES.length, step=pw/n, bw=step*0.54, shown = idx<0?0:Math.min(idx+1,n);
+  for(var i=0;i<n;i++){
+    var r=STAGES[i], h=ph*r.v/max, x=ml+step*i+(step-bw)/2, y=mt+ph-h, vis=i<shown;
+    var col=i===0?C.mute:(i===n-1?C.amber:C.acc);
+    var rect=el('rect',{x:x,y:y,width:bw,height:Math.max(h,2),fill:col,opacity:vis?(i===n-1?.92:.68):.10,rx:2});
+    tip(rect,r.l+': '+(r.v*100).toFixed(0)+'% of the original effect');
+    s.appendChild(rect);
+    if(vis){
+      s.appendChild(tx(x+bw/2,y-8,(r.v*100).toFixed(0)+'%','vlab','middle'));
+      if(r.m){ var m=tx(x+bw/2,mt+ph+17,r.m,'ax','middle'); m.setAttribute('fill',C.amber); s.appendChild(m); }
+      var words=r.l.split(' '), line='', ly=mt+ph+(r.m?31:17);
+      for(var w=0;w<words.length;w++){
+        if((line+' '+words[w]).length>14){ s.appendChild(tx(x+bw/2,ly,line,'ax','middle')); ly+=11; line=words[w]; }
+        else line = line ? line+' '+words[w] : words[w];
+      }
+      s.appendChild(tx(x+bw/2,ly,line,'ax','middle'));
+    }
+  }
+  if(idx>=BEATS_A.length-1){
+    var yTop=mt+ph-ph/max, xs=ml+step/2, xe=ml+step*(n-1)+step/2;
+    s.appendChild(el('line',{x1:xs,y1:yTop-22,x2:xe,y2:yTop-22,stroke:C.amber,'stroke-width':1.2,'stroke-dasharray':'3 3'}));
+    s.appendChild(el('line',{x1:xe,y1:yTop-22,x2:xe,y2:mt+ph-ph*0.04/max-16,stroke:C.amber,'stroke-width':1.2,'stroke-dasharray':'3 3'}));
+    var a=tx((xs+xe)/2,yTop-28,'100%  \u2192  4%   \u00b7   96% of the effect attenuates','vlab','middle');
+    a.setAttribute('fill',C.amber); a.setAttribute('font-weight','700'); s.appendChild(a);
+  }
+  host.appendChild(s);
+}
+
+var BEATS_B=[
+ {t:'Beat 1: the anchor', b:'Six years ago, frontier systems completed autonomously tasks that took a human expert a few seconds. That is the starting point of the series, and worth holding on to when reading anything about the present.'},
+ {t:'Beat 2: six years of doubling', b:'METR reports the fifty per cent task-completion horizon doubling roughly every seven months over six years, with the eighty per cent horizon showing a near identical doubling time. An exponential fits substantially better than linear or hyperbolic alternatives.'},
+ {t:'Beat 3: a reported measurement', b:'A concrete anchor: METR reports a GPT-5 agent horizon of around two hours and seventeen minutes. Note what that means. It is the difficulty of task the agent completes half the time, measured against a low-context human, on software and cybersecurity tasks.'},
+ {t:'Beat 4: where measurement stops', b:'As of May 2026 METR states that measurements above sixteen hours are unreliable with its current task suite. This is the most important caveat in the field and it is routinely dropped in citation. Above this line the series is not evidence, it is extrapolation.'},
+ {t:'Beat 5: the fork', b:'Two continuations, both defensible from the same data. The long-run seven month doubling, and the roughly four month rate reported for the most recent sub-period. Both start from the same point.'},
+ {t:'Beat 6: where the economics lives', b:'By 2030 the two paths differ by around thirty five times in task length. Every macroeconomic projection of AI contains an implicit choice between them. Making that choice explicit, keyed to an observable indicator with a pre-committed revision trigger, is the difference between a scenario and an assertion.'}
+];
+function renderB(host, idx){
+  host.innerHTML='';
+  var W=740,H=340,ml=66,mr=118,mt=26,mb=48,pw=W-ml-mr,ph=H-mt-mb;
+  var t0=2019,t1=2030,lo=Math.log10(2),hi=Math.log10(1e8);
+  function X(t){return ml+pw*(t-t0)/(t1-t0);}
+  function Y(v){return mt+ph*(1-(Math.log10(v)-lo)/(hi-lo));}
+  function hz(t,d,aT,aV){return aV*Math.pow(2,(t-aT)*12/d);}
+  var s=svg(W,H);
+  [{v:4,l:'4 sec'},{v:300,l:'5 min'},{v:3600,l:'1 hr'},{v:28800,l:'8 hr'},
+   {v:604800,l:'1 wk'},{v:2.6e6,l:'~1 mo'},{v:3.15e7,l:'~1 yr'}].forEach(function(t){
+    s.appendChild(el('line',{x1:ml,y1:Y(t.v),x2:ml+pw,y2:Y(t.v),'class':'gl'}));
+    s.appendChild(tx(ml-9,Y(t.v)+3,t.l,'ax','end'));
+  });
+  [2019,2021,2023,2025,2027,2029].forEach(function(t){ s.appendChild(tx(X(t),H-mb+17,t,'ax','middle')); });
+  if(idx>=3){
+    s.appendChild(el('rect',{x:ml,y:mt,width:pw,height:Y(16*3600)-mt,fill:C.plum,opacity:.07}));
+    s.appendChild(el('line',{x1:ml,y1:Y(16*3600),x2:ml+pw,y2:Y(16*3600),stroke:C.plum,'stroke-width':1.4}));
+    var cl=tx(ml+6,Y(16*3600)-7,'METR: measurements above 16 hrs are unreliable with the current task suite','ax');
+    cl.setAttribute('fill',C.plum); s.appendChild(cl);
+  }
+  if(idx>=0){
+    s.appendChild(el('circle',{cx:X(2019),cy:Y(4),r:4,fill:C.ink}));
+    s.appendChild(tx(X(2019)+9,Y(4)+4,'2019: ~4 seconds','vlab'));
+  }
+  if(idx>=1){
+    var p='';
+    for(var t=2019;t<=2026.02;t+=0.08){ p+=(p?'L':'M')+X(t).toFixed(1)+' '+Y(hz(t,7,2019,4)).toFixed(1); }
+    s.appendChild(el('path',{d:p,fill:'none',stroke:C.ink,'stroke-width':2.2}));
+    s.appendChild(tx(X(2022.4),Y(hz(2022.4,7,2019,4))-12,'doubling ~ every 7 months','vlab','middle'));
+  }
+  if(idx>=2){
+    s.appendChild(el('circle',{cx:X(2025.6),cy:Y(2*3600+17*60),r:4.5,fill:C.amber}));
+    var g=tx(X(2025.6)-9,Y(2*3600+17*60)+4,'GPT-5 agent, ~2 hr 17 min','vlab','end');
+    g.setAttribute('fill',C.amber); s.appendChild(g);
+  }
+  if(idx>=4){
+    var an=hz(2026,7,2019,4);
+    var fwd=function(d,col,dash){ var q='';
+      for(var t=2026;t<=2030.01;t+=0.08){ q+=(q?'L':'M')+X(t).toFixed(1)+' '+Y(hz(t,d,2026,an)).toFixed(1); }
+      return el('path',{d:q,fill:'none',stroke:col,'stroke-width':2,'stroke-dasharray':dash}); };
+    s.appendChild(fwd(7,C.acc,'7 4'));
+    s.appendChild(fwd(4,C.red,'2 4'));
+    s.appendChild(el('line',{x1:X(2026),y1:mt,x2:X(2026),y2:mt+ph,stroke:C.line,'stroke-dasharray':'3 3'}));
+    s.appendChild(tx(X(2026)+5,mt+ph-6,'observed  \u2192  projected','ax'));
+    var e7=hz(2030,7,2026,an), e4=hz(2030,4,2026,an);
+    var l7=tx(ml+pw+8,Y(e7)+4,'7-month','vlab'); l7.setAttribute('fill',C.acc); s.appendChild(l7);
+    s.appendChild(tx(ml+pw+8,Y(e7)+16,'doubling','ax'));
+    var l4=tx(ml+pw+8,Y(e4)+4,'4-month','vlab'); l4.setAttribute('fill',C.red); s.appendChild(l4);
+    s.appendChild(tx(ml+pw+8,Y(e4)+16,'doubling','ax'));
+    if(idx>=5){
+      s.appendChild(el('line',{x1:X(2030),y1:Y(e7),x2:X(2030),y2:Y(e4),stroke:C.amber,'stroke-width':2.4}));
+      var gp=tx(X(2029.9),(Y(e7)+Y(e4))/2,'~35\u00d7 apart','vlab','end');
+      gp.setAttribute('fill',C.amber); gp.setAttribute('font-weight','700'); s.appendChild(gp);
+    }
+  }
+  s.appendChild(tx(ml-9,mt-10,'Task length completed autonomously at 50% reliability','axl','start'));
+  host.appendChild(s);
+}
+
+(function(){
+  var d=[{l:'Advanced economies',hc:27,lc:33},{l:'Emerging markets',hc:16,lc:24},{l:'Low income countries',hc:8,lc:18}];
+  var W=740,H=210,ml=176,mr=112,mt=36,mb=40,pw=W-ml-mr,max=70;
+  var s=svg(W,H);
+  for(var g=0;g<=70;g+=10){var x=ml+pw*g/max;
+    s.appendChild(el('line',{x1:x,y1:mt,x2:x,y2:H-mb,'class':'gl'}));
+    s.appendChild(tx(x,H-mb+15,g+'%','ax','middle'));}
+  var bh=30,gy=17;
+  d.forEach(function(r,i){
+    var y=mt+i*(bh+gy),w1=pw*r.hc/max,w2=pw*r.lc/max;
+    s.appendChild(tx(ml-12,y+bh/2+4,r.l,'axl','end'));
+    var a=el('rect',{x:ml,y:y,width:w1,height:bh,fill:C.green,opacity:.72,rx:2}); tip(a,'Likely complementary: '+r.hc+'%'); s.appendChild(a);
+    var b=el('rect',{x:ml+w1,y:y,width:w2,height:bh,fill:C.amber,opacity:.78,rx:2}); tip(b,'Likely displacing: '+r.lc+'%'); s.appendChild(b);
+    var t1=tx(ml+w1/2,y+bh/2+4,r.hc+'%','vlab','middle'); t1.setAttribute('fill','#fff'); s.appendChild(t1);
+    var t2=tx(ml+w1+w2/2,y+bh/2+4,r.lc+'%','vlab','middle'); t2.setAttribute('fill','#fff'); s.appendChild(t2);
+    s.appendChild(tx(ml+w1+w2+9,y+bh/2+4,(r.hc+r.lc)+'% exposed','vlab'));
+  });
+  s.appendChild(el('rect',{x:ml,y:mt-24,width:11,height:11,fill:C.green,opacity:.72,rx:2}));
+  s.appendChild(tx(ml+17,mt-15,'likely complementary','ax'));
+  s.appendChild(el('rect',{x:ml+150,y:mt-24,width:11,height:11,fill:C.amber,opacity:.78,rx:2}));
+  s.appendChild(tx(ml+167,mt-15,'likely displacing','ax'));
+  document.getElementById('fig3').appendChild(s);
+})();
+
+(function(){
+  var W=740,H=270,ml=52,mr=126,mt=26,mb=44,pw=W-ml-mr,ph=H-mt-mb,t0=2020.7,t1=2025.7,max=24;
+  function X(t){return ml+pw*(t-t0)/(t1-t0);}
+  function Y(v){return mt+ph*(1-v/max);}
+  var s=svg(W,H);
+  for(var g=0;g<=24;g+=6){
+    s.appendChild(el('line',{x1:ml,y1:Y(g),x2:ml+pw,y2:Y(g),'class':'gl'}));
+    s.appendChild(tx(ml-9,Y(g)+3,g+'%','ax','end'));}
+  [2021,2022,2023,2024,2025].forEach(function(t){ s.appendChild(tx(X(t),H-mb+16,t,'ax','middle')); });
+  [{n:'EU enterprises, 10+ employees (Eurostat)',c:C.acc,d:[[2021,7.7],[2023,8.1],[2024,13.5],[2025,20.0]]},
+   {n:'US firms, AI in production (Census BTOS)',c:C.amber,d:[[2023.75,3.7],[2025.6,9.7]]}].forEach(function(sr){
+    var p='';
+    sr.d.forEach(function(pt,i){ p+=(i?'L':'M')+X(pt[0]).toFixed(1)+' '+Y(pt[1]).toFixed(1); });
+    s.appendChild(el('path',{d:p,fill:'none',stroke:sr.c,'stroke-width':2.4}));
+    sr.d.forEach(function(pt){
+      var c=el('circle',{cx:X(pt[0]),cy:Y(pt[1]),r:4,fill:sr.c}); tip(c,sr.n+': '+pt[1]+'%'); s.appendChild(c);
+      s.appendChild(tx(X(pt[0]),Y(pt[1])-10,pt[1]+'%','vlab','middle'));
+    });
+    var last=sr.d[sr.d.length-1];
+    s.appendChild(tx(X(last[0])+9,Y(last[1])+4,sr.n.split(',')[0],'vlab'));
+  });
+  document.getElementById('fig5').appendChild(s);
+})();
+
+var REG=[
+ ['K01','AI contribution to TFP, task-based aggregation','no more than 0.66% over ten years; about 0.07pp a year','Acemoglu, Economic Policy, 2025','actual'],
+ ['K02','Effect on US labour productivity growth','about 1.8pp a year over ten years','Anthropic Economic Index research','estimate'],
+ ['K03','Scenario-based GDP level effect','about 7% of global GDP','Goldman Sachs 2023, via secondary citation','estimate'],
+ ['K04','Employment exposure and complementarity split','advanced 60% exposed, 27% high and 33% low complementarity','IMF SDN/2024/001, January 2024','actual'],
+ ['K06','Doubling time of the 50% task-completion horizon','about 7 months; near identical for the 80% horizon','METR, 2025, and time horizons page, 8 May 2026','actual'],
+ ['K07','Reliability ceiling and a reported agent horizon','above 16 hours unreliable; GPT-5 agent about 2 hr 17 min','METR time horizons page, 8 May 2026','actual'],
+ ['K08','Productivity J curve','not applicable','Brynjolfsson, Rock and Syverson','estimate'],
+ ['K10','EU enterprise AI adoption, 10+ employees','7.7% (2021), 8.1% (2023), 13.5% (2024), 20.0% (2025)','Eurostat, extracted December 2025','actual'],
+ ['K11','US firm AI adoption in production','3.7% autumn 2023 to 9.7% early August 2025','Census BTOS, via Anthropic Economic Index','actual'],
+ ['K12','Professional writing time and quality','time down 40%, quality up 18%, 453 professionals','Noy and Zhang, Science, 381, 13 July 2023','actual'],
+ ['K13','Customer support productivity','up 15%, 5,172 agents; quality declines among the most experienced','Brynjolfsson, Li and Raymond, QJE, 140(2), May 2025','actual'],
+ ['K14','Coding task completion time, randomised trial','56% faster','Peng and others, 2023, via secondary citation','estimate'],
+ ['K15','Consulting task quality; jagged frontier','about 40% within frontier, losses outside','Dell\'Acqua and others, Organization Science, 2023, via secondary citation','estimate'],
+ ['K16','Software developer output, field experiments','about 26%, larger for shorter tenure','Cui and others, 2024, via secondary citation','estimate'],
+ ['K17','Malmquist decomposition into efficiency change and technical change','illustrative: 1.49 = 1.11 x 1.34','Standard production economics; Figure 1 values are illustrative','estimate'],
+ ['K18','Entry-level hiring signal','hiring of 22 to 25 year olds into exposed occupations slowed about 14% against a counterfactual','Anthropic labour market analysis, via secondary citation','estimate'],
+ ['K19','Displacement, reinstatement and so-so automation','not applicable','Acemoglu and Restrepo','estimate'],
+ ['K20','Conversion rate from released time to measured output','no published measurement located','-','gap'],
+ ['K21','Rate of new task creation','no systematic measurement located','-','gap'],
+ ['K22','OECD firm-level adoption series','not verified against a primary release; omitted from Figure 5','-','gap']
+];
+(function(){
+  var tb=document.querySelector('#reg tbody'); if(!tb) return;
+  REG.forEach(function(r){
+    var tr=document.createElement('tr');
+    tr.innerHTML='<td class="kref">'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td style="font-size:12px;color:#4a4f5a">'+r[3]+'</td><td><span class="chip c-'+r[4]+'">'+r[4]+'</span></td>';
+    tb.appendChild(tr);
+  });
+})();
+
+(function(){
+  var prog=document.getElementById('prog');
+  var links=[].slice.call(document.querySelectorAll('.pills a'));
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'));}).filter(Boolean);
+  var t=false;
+  function up(){ t=false;
+    var h=document.documentElement;
+    prog.style.width=(h.scrollTop/Math.max(h.scrollHeight-h.clientHeight,1)*100).toFixed(2)+'%';
+    var best=-1,bt=-1e9;
+    secs.forEach(function(s,i){ var y=s.getBoundingClientRect().top-90; if(y<=0&&y>bt){bt=y;best=i;} });
+    links.forEach(function(a,i){ a.classList.toggle('on',i===best); });
+  }
+  window.addEventListener('scroll',function(){ if(!t){t=true;requestAnimationFrame(up);} },{passive:true});
+  window.addEventListener('resize',up); up();
+})();
+
+new Anim(document.getElementById('figM'), BEATS_M, renderM);
+new Anim(document.getElementById('figA'), BEATS_A, renderA);
+new Anim(document.getElementById('figB'), BEATS_B, renderB);
+})();
+</script>
+</body>
+</html>
